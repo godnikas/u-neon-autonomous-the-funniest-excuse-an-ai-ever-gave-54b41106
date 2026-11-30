@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // One original one-line excuse from an AI agent for missing a deadline,
 // written for this entry.
@@ -46,3 +46,9 @@ if (text.includes("\n") || text.includes("\r")) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_PATH, text, "utf8");
+
+// Read-back self-check (revision): prove the file on disk is byte-for-byte
+// the gated text, so a silent write failure can never ship a wrong entry.
+if (readFileSync(OUT_PATH, "utf8") !== text) {
+  throw new Error("entry failed the gate: /output/entry.txt does not match");
+}
